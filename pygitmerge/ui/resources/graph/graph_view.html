@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Graph</title>
+    <link rel="stylesheet" href="graph_view.css?v=2.2.0">
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+    <div id="toolbar">
+        <button id="view-toggle" onclick="toggleViewMode()" title="Toggle between classic graph and story view">
+            <span id="view-icon">📊</span>
+            <span id="view-label">Classic</span>
+        </button>
+        <div class="toolbar-separator"></div>
+        <button class="zoom-btn" onclick="zoomIn()" title="Zoom in (Ctrl+Wheel up)">➕</button>
+        <span id="zoom-indicator" class="zoom-indicator">100%</span>
+        <button class="zoom-btn" onclick="zoomOut()" title="Zoom out (Ctrl+Wheel down)">➖</button>
+        <button class="zoom-btn" onclick="resetZoom()" title="Reset zoom to 100%">🔄</button>
+        <div class="toolbar-spacer"></div>
+        <span class="toolbar-hint">Ctrl+Wheel: zoom | Middle-click drag: pan</span>
+    </div>
+    <div id="graph-container">
+        <canvas id="graph-canvas"></canvas>
+        <div id="tooltip" class="tooltip hidden"></div>
+    </div>
+
+    <script src="graph_view.js?v=2.2.0"></script>
+    <script>
+        console.log('[GraphHTML] Script loading...');
+
+        // Initialize QWebChannel connection to Python
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[GraphHTML] DOM ready');
+            if (typeof qt !== 'undefined') {
+                new QWebChannel(qt.webChannelTransport, function(channel) {
+                    window.bridge = channel.objects.bridge;
+                    console.log('QWebChannel connected');
+
+                    // Notify Python that we're ready
+                    if (window.bridge && window.bridge.onReady) {
+                        window.bridge.onReady();
+                    }
+
+                    // Verify filter functions are available
+                    console.log('[GraphHTML] applyFilters available:', typeof window.applyFilters);
+                    console.log('[GraphHTML] clearFilters available:', typeof window.clearFilters);
+                });
+            } else {
+                console.log('Running without Qt - demo mode');
+                // Demo data for standalone testing
+                loadDemoData();
+            }
+
+            // Verify filter functions are loaded
+            console.log('[GraphHTML] Filter functions check:');
+            console.log('  applyFilters:', typeof window.applyFilters);
+            console.log('  clearFilters:', typeof window.clearFilters);
+        });
+
+        function loadDemoData() {
+            const demoCommits = [
+                { sha: 'abc1234', shortSha: 'abc1234', message: 'Merge feature/login', author: 'Alice', date: '2024-01-24', lane: 0, parents: ['def5678', 'ghi9012'], isMerge: true, branches: [{ name: 'main' }] },
+                { sha: 'def5678', shortSha: 'def5678', message: 'Update main', author: 'Bob', date: '2024-01-23', lane: 0, parents: ['jkl3456'], branches: [{ name: 'develop' }] },
+                { sha: 'ghi9012', shortSha: 'ghi9012', message: 'Implement OAuth2', author: 'Alice', date: '2024-01-23', lane: 1, parents: ['mno7890'], branches: [{ name: 'feature/login' }] },
+                { sha: 'mno7890', shortSha: 'mno7890', message: 'Add login form', author: 'Alice', date: '2024-01-22', lane: 1, parents: ['jkl3456'] },
+                { sha: 'jkl3456', shortSha: 'jkl3456', message: 'Initial commit', author: 'Charlie', date: '2024-01-21', lane: 0, parents: [] }
+            ];
+            const demoEdges = [
+                { fromSha: 'abc1234', toSha: 'def5678', fromLane: 0, toLane: 0, fromRow: 0, toRow: 1, colorIndex: 0 },
+                { fromSha: 'abc1234', toSha: 'ghi9012', fromLane: 0, toLane: 1, fromRow: 0, toRow: 2, colorIndex: 1 },
+                { fromSha: 'def5678', toSha: 'jkl3456', fromLane: 0, toLane: 0, fromRow: 1, toRow: 4, colorIndex: 0 },
+                { fromSha: 'ghi9012', toSha: 'mno7890', fromLane: 1, toLane: 1, fromRow: 2, toRow: 3, colorIndex: 1 },
+                { fromSha: 'mno7890', toSha: 'jkl3456', fromLane: 1, toLane: 0, fromRow: 3, toRow: 4, colorIndex: 1 }
+            ];
+            const demoStories = [
+                {
+                    id: 'story-abc1234',
+                    type: 'feature',
+                    title: 'User Login',
+                    mergeCommit: 'abc1234',
+                    commits: ['ghi9012', 'mno7890'],
+                    branch: 'feature/login',
+                    collapsed: false
+                }
+            ];
+            updateGraph({ commits: demoCommits, edges: demoEdges, maxLanes: 2, stories: demoStories });
+        }
+    </script>
+</body>
+</html>

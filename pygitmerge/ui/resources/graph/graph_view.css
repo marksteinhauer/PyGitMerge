@@ -1,0 +1,247 @@
+/**
+ * Git Graph Visualization - CSS Styling
+ *
+ * Supports both light and dark themes.
+ */
+
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+/* Light mode (default) */
+body {
+    background-color: #ffffff;
+    color: #333333;
+}
+
+/* Dark mode */
+body.dark-mode {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+}
+
+/* Toolbar */
+#toolbar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    padding: 4px 8px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+}
+
+body.dark-mode #toolbar {
+    background-color: #2d2d2d;
+    border-bottom-color: #404040;
+}
+
+/* View toggle button */
+#view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #333333;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+#view-toggle:hover {
+    background-color: #e8e8e8;
+    border-color: #999;
+}
+
+#view-toggle:active {
+    background-color: #d0d0d0;
+}
+
+body.dark-mode #view-toggle {
+    background-color: #3d3d3d;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+body.dark-mode #view-toggle:hover {
+    background-color: #4d4d4d;
+    border-color: #777;
+}
+
+#view-icon {
+    font-size: 12px;
+}
+
+#view-label {
+    font-weight: 500;
+}
+
+/* Toolbar separator */
+.toolbar-separator {
+    width: 1px;
+    height: 20px;
+    background-color: #ccc;
+    margin: 0 8px;
+}
+
+body.dark-mode .toolbar-separator {
+    background-color: #555;
+}
+
+/* Zoom buttons */
+.zoom-btn {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #333333;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-width: 28px;
+}
+
+.zoom-btn:hover {
+    background-color: #e8e8e8;
+    border-color: #999;
+}
+
+body.dark-mode .zoom-btn {
+    background-color: #3d3d3d;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+body.dark-mode .zoom-btn:hover {
+    background-color: #4d4d4d;
+    border-color: #777;
+}
+
+/* Zoom indicator */
+.zoom-indicator {
+    font-size: 11px;
+    font-weight: 500;
+    color: #666;
+    min-width: 40px;
+    text-align: center;
+}
+
+body.dark-mode .zoom-indicator {
+    color: #aaa;
+}
+
+/* Toolbar spacer */
+.toolbar-spacer {
+    flex: 1;
+}
+
+/* Toolbar hint */
+.toolbar-hint {
+    font-size: 10px;
+    color: #999;
+    font-style: italic;
+}
+
+body.dark-mode .toolbar-hint {
+    color: #666;
+}
+
+/* Graph container */
+#graph-container {
+    width: 100%;
+    height: calc(100% - 32px);
+    overflow: auto;
+    position: relative;
+}
+
+/* Canvas */
+#graph-canvas {
+    display: block;
+    cursor: default;
+}
+
+/* Tooltip */
+.tooltip {
+    position: fixed;
+    background-color: rgba(50, 50, 50, 0.95);
+    color: #ffffff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    max-width: 450px;
+    max-height: 300px;
+    overflow-y: auto;
+    white-space: normal;
+    word-wrap: break-word;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.tooltip.hidden {
+    display: none;
+}
+
+.tooltip-meta {
+    color: #a0a0a0;
+    font-size: 11px;
+}
+
+/* Light mode tooltip */
+body:not(.dark-mode) .tooltip {
+    background-color: rgba(255, 255, 255, 0.98);
+    color: #333333;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+body:not(.dark-mode) .tooltip-meta {
+    color: #666666;
+}
+
+/* Scrollbar styling */
+#graph-container::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+#graph-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#graph-container::-webkit-scrollbar-thumb {
+    background-color: rgba(128, 128, 128, 0.5);
+    border-radius: 5px;
+}
+
+#graph-container::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(128, 128, 128, 0.7);
+}
+
+/* Dark mode scrollbar */
+body.dark-mode #graph-container::-webkit-scrollbar-thumb {
+    background-color: rgba(200, 200, 200, 0.3);
+}
+
+body.dark-mode #graph-container::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(200, 200, 200, 0.5);
+}

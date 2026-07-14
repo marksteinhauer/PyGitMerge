@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=PyGitMerge
+GenericName=Git Client
+Comment=Professional Git client with advanced 3-way merge editor
+Exec=/usr/bin/pygitmerge %U
+Icon=pygitmerge
+Terminal=false
+Type=Application
+Categories=Development;RevisionControl;
+Keywords=git;merge;rebase;diff;version control;
+StartupNotify=true
+StartupWMClass=pygitmerge
+MimeType=application/x-git;

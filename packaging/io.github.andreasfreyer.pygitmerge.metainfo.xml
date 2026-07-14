@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.andreasfreyer.pygitmerge</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>PyGitMerge</name>
+  <summary>Professional Git client with advanced 3-way merge editor</summary>
+
+  <description>
+    <p>
+      PyGitMerge is a professional Git client built with PyQt6, featuring
+      a powerful 3-way merge editor with WinMerge-style synchronized line
+      numbers using phantom lines.
+    </p>
+    <p>Key features include:</p>
+    <ul>
+      <li>Visual 3-way merge editor with synchronized phantom lines</li>
+      <li>Interactive visual rebase with drag-and-drop commit reordering</li>
+      <li>Branch management with checkout, merge, and rebase operations</li>
+      <li>File-level stash operations for selective changes</li>
+      <li>Conflict resolution with inline editing</li>
+      <li>Dark and light theme support</li>
+      <li>Syntax highlighting for 100+ languages</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">pygitmerge.desktop</launchable>
+
+  <url type="homepage">https://github.com/andreasfreyer/GITclient</url>
+  <url type="bugtracker">https://github.com/andreasfreyer/GITclient/issues</url>
+
+  <provides>
+    <binary>pygitmerge</binary>
+    <binary>pygitmerge-gui</binary>
+  </provides>
+
+  <releases>
+    <release version="1.0.0" date="2026-01-18">
+      <description>
+        <p>Initial stable release featuring:</p>
+        <ul>
+          <li>3-way merge editor with phantom line synchronization</li>
+          <li>Visual rebase with drag-and-drop</li>
+          <li>Branch management and file-level stash</li>
+          <li>Dark and light themes</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1" />
+
+  <developer_name>Andreas Freyer</developer_name>
+
+  <keywords>
+    <keyword>git</keyword>
+    <keyword>merge</keyword>
+    <keyword>rebase</keyword>
+    <keyword>diff</keyword>
+    <keyword>version control</keyword>
+    <keyword>conflict resolution</keyword>
+  </keywords>
+</component>

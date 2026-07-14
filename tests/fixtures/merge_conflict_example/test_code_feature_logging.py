@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""
+Example module for testing merge conflicts.
+This file demonstrates various code structures.
+Version 2.0 - Enhanced with logging
+"""
+
+import os
+import sys
+import logging
+from typing import List, Optional, Dict
+
+
+# Configuration constants
+DEBUG_MODE = True
+MAX_RETRIES = 5
+TIMEOUT_SECONDS = 30
+DEFAULT_BUFFER_SIZE = 8192
+
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+class DataProcessor:
+    """Processes data from various sources."""
+
+    def __init__(self, name: str, buffer_size: int = DEFAULT_BUFFER_SIZE):
+        self.name = name
+        self.buffer_size = buffer_size
+        self.data: List[str] = []
+        self.errors: List[str] = []
+        self._initialized = False
+        logger.info(f"Created processor: {name}")
+
+    def initialize(self) -> bool:
+        """Initialize the processor."""
+        if self._initialized:
+            logger.warning("Already initialized")
+            return True
+
+        try:
+            self._setup_buffers()
+            self._load_config()
+            self._initialized = True
+            logger.info("Initialization complete")
+            return True
+        except Exception as e:
+            self.errors.append(f"Init failed: {e}")
+            logger.error(f"Init failed: {e}")
+            return False
+
+    def _setup_buffers(self) -> None:
+        """Setup internal buffers."""
+        self.data = []
+        self.errors = []
+        logger.debug("Buffers initialized")
+
+    def _load_config(self) -> None:
+        """Load configuration from environment."""
+        self.config = {
+            "debug": os.getenv("DEBUG", "false").lower() == "true",
+            "timeout": int(os.getenv("TIMEOUT", "30")),
+        }
+
+    def process_item(self, item: str) -> Optional[str]:
+        """Process a single item with validation."""
+        if not item:
+            logger.warning("Empty item received")
+            return None
+
+        if not validate_input(item):
+            logger.error(f"Invalid item: {item[:50]}")
+            return None
+
+        result = item.strip().upper()
+        self.data.append(result)
+        logger.debug(f"Processed: {result}")
+        return result
+
+    def process_batch(self, items: List[str]) -> List[str]:
+        """Process multiple items with progress tracking."""
+        results = []
+        total = len(items)
+        for idx, item in enumerate(items):
+            logger.info(f"Processing {idx+1}/{total}")
+            processed = self.process_item(item)
+            if processed:
+                results.append(processed)
+        logger.info(f"Batch complete: {len(results)}/{total} successful")
+        return results
+
+    def get_statistics(self) -> Dict[str, int]:
+        """Get processing statistics."""
+        return {
+            "total_items": len(self.data),
+            "total_errors": len(self.errors),
+            "buffer_size": self.buffer_size,
+        }
+
+    def reset(self) -> None:
+        """Reset the processor state."""
+        self.data = []
+        self.errors = []
+        self._initialized = False
+
+
+def calculate_checksum(data: bytes) -> int:
+    """Calculate a simple checksum."""
+    total = 0
+    for byte in data:
+        total += byte
+        total = total % 65536
+    return total
+
+
+def format_output(items: List[str], prefix: str = "", numbered: bool = True) -> str:
+    """Format items for output with options."""
+    lines = []
+    for i, item in enumerate(items):
+        if numbered:
+            lines.append(f"{prefix}{i+1}. {item}")
+        else:
+            lines.append(f"{prefix}{item}")
+    return "\n".join(lines)
+
+
+def validate_input(value: str) -> bool:
+    """Validate input string with extended checks."""
+    if not value:
+        return False
+    if len(value) > 1000:
+        return False
+    if any(char in value for char in ['<', '>', '&']):
+        return False
+    return True
+
+
+def main():
+    """Main entry point."""
+    logger.info("Starting application")
+    processor = DataProcessor("test")
+    processor.initialize()
+
+    test_data = ["hello", "world", "test", "data"]
+    results = processor.process_batch(test_data)
+
+    print("Processing complete")
+    print(format_output(results, prefix="  "))
+    print(f"Stats: {processor.get_statistics()}")
+    logger.info("Application finished")
+
+
+if __name__ == "__main__":
+    main()

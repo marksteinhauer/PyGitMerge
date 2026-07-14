@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="headerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2563eb"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.15"/>
+    </filter>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+
+  <!-- Main Card -->
+  <rect x="20" y="20" width="760" height="560" rx="16" fill="white" filter="url(#shadow)"/>
+
+  <!-- Header -->
+  <rect x="20" y="20" width="760" height="80" rx="16" fill="url(#headerGradient)"/>
+  <rect x="20" y="84" width="760" height="16" fill="url(#headerGradient)"/>
+
+  <!-- Cloud/Server Icon -->
+  <g transform="translate(45, 35)">
+    <path d="M35 28 C35 28 40 28 40 24 C40 18 32 18 30 20 C28 15 20 15 18 20 C15 18 10 20 10 25 C10 28 13 28 15 28 L35 28" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M20 28 L20 38 M30 28 L30 38" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    <rect x="12" y="38" width="26" height="8" rx="2" fill="none" stroke="white" stroke-width="2"/>
+  </g>
+
+  <!-- Title -->
+  <text x="100" y="55" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="bold" fill="white">Operations Distantes</text>
+  <text x="100" y="78" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="white" fill-opacity="0.9">Fetch, Pull, Push - Synchronisez votre travail avec le serveur</text>
+
+  <!-- Visual Diagram: Local vs Remote -->
+  <g transform="translate(40, 115)">
+    <rect x="0" y="0" width="720" height="130" rx="8" fill="#f8fafc" filter="url(#cardShadow)"/>
+
+    <!-- Local side -->
+    <g transform="translate(30, 20)">
+      <rect x="0" y="0" width="180" height="90" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+      <text x="90" y="25" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#1e40af" text-anchor="middle">LOCAL</text>
+      <text x="90" y="45" font-family="system-ui, sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Votre ordinateur</text>
+      <rect x="20" y="55" width="140" height="25" rx="4" fill="#bfdbfe"/>
+      <text x="90" y="72" font-family="monospace" font-size="10" fill="#1e40af" text-anchor="middle">main (vos commits)</text>
+    </g>
+
+    <!-- Remote side -->
+    <g transform="translate(510, 20)">
+      <rect x="0" y="0" width="180" height="90" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="90" y="25" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle">DISTANT</text>
+      <text x="90" y="45" font-family="system-ui, sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Serveur (origin)</text>
+      <rect x="20" y="55" width="140" height="25" rx="4" fill="#e9d5ff"/>
+      <text x="90" y="72" font-family="monospace" font-size="10" fill="#7c3aed" text-anchor="middle">origin/main</text>
+    </g>
+
+    <!-- Arrows between -->
+    <g transform="translate(220, 40)">
+      <!-- Push arrow (up) -->
+      <path d="M50 50 L50 25 L130 25" stroke="#22c55e" stroke-width="3" fill="none" marker-end="url(#greenArrow)"/>
+      <polygon points="130,20 140,25 130,30" fill="#22c55e"/>
+      <text x="90" y="18" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#22c55e" text-anchor="middle">PUSH</text>
+
+      <!-- Pull arrow (down) -->
+      <path d="M130 55 L50 55 L50 80" stroke="#3b82f6" stroke-width="3" fill="none"/>
+      <polygon points="45,80 50,90 55,80" fill="#3b82f6"/>
+      <text x="90" y="68" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#3b82f6" text-anchor="middle">PULL/FETCH</text>
+    </g>
+  </g>
+
+  <!-- Three Operations -->
+  <g transform="translate(40, 260)">
+    <text x="0" y="0" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">Les trois operations</text>
+
+    <!-- Fetch -->
+    <g transform="translate(0, 15)">
+      <rect x="0" y="0" width="230" height="100" rx="8" fill="#fefce8" filter="url(#cardShadow)"/>
+      <rect x="0" y="0" width="230" height="30" rx="8" fill="#fbbf24"/>
+      <rect x="0" y="22" width="230" height="8" fill="#fbbf24"/>
+      <text x="15" y="21" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="white">FETCH</text>
+      <text x="180" y="21" font-family="monospace" font-size="9" fill="white" opacity="0.9">Ctrl+Shift+F</text>
+
+      <g transform="translate(15, 42)">
+        <text font-family="system-ui, sans-serif" font-size="10" fill="#92400e">
+          <tspan x="0" y="0">Telecharger les changements distants</tspan>
+          <tspan x="0" y="15" fill="#64748b">Ne modifie PAS vos fichiers</tspan>
+          <tspan x="0" y="30" fill="#64748b">Met seulement a jour les refs distantes</tspan>
+          <tspan x="0" y="45" font-weight="600" fill="#a16207">Utiliser pour voir les nouveautes</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Pull -->
+    <g transform="translate(245, 15)">
+      <rect x="0" y="0" width="230" height="100" rx="8" fill="#dbeafe" filter="url(#cardShadow)"/>
+      <rect x="0" y="0" width="230" height="30" rx="8" fill="#3b82f6"/>
+      <rect x="0" y="22" width="230" height="8" fill="#3b82f6"/>
+      <text x="15" y="21" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="white">PULL</text>
+      <text x="180" y="21" font-family="monospace" font-size="9" fill="white" opacity="0.9">Ctrl+Shift+L</text>
+
+      <g transform="translate(15, 42)">
+        <text font-family="system-ui, sans-serif" font-size="10" fill="#1e40af">
+          <tspan x="0" y="0">Telecharger ET appliquer les changements</tspan>
+          <tspan x="0" y="15" fill="#64748b">Fetch + Merge combines</tspan>
+          <tspan x="0" y="30" fill="#64748b">Peut causer des conflits de merge</tspan>
+          <tspan x="0" y="45" font-weight="600" fill="#1e40af">Utiliser pour mettre a jour votre branch</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Push -->
+    <g transform="translate(490, 15)">
+      <rect x="0" y="0" width="230" height="100" rx="8" fill="#dcfce7" filter="url(#cardShadow)"/>
+      <rect x="0" y="0" width="230" height="30" rx="8" fill="#22c55e"/>
+      <rect x="0" y="22" width="230" height="8" fill="#22c55e"/>
+      <text x="15" y="21" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="white">PUSH</text>
+      <text x="180" y="21" font-family="monospace" font-size="9" fill="white" opacity="0.9">Ctrl+Shift+P</text>
+
+      <g transform="translate(15, 42)">
+        <text font-family="system-ui, sans-serif" font-size="10" fill="#166534">
+          <tspan x="0" y="0">Envoyer vos commits</tspan>
+          <tspan x="0" y="15" fill="#64748b">Les autres peuvent voir votre travail</tspan>
+          <tspan x="0" y="30" fill="#64748b">Peut etre rejete si en retard</tspan>
+          <tspan x="0" y="45" font-weight="600" fill="#166534">Utiliser pour partager votre travail</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Safe Workflow -->
+  <g transform="translate(40, 395)">
+    <text x="0" y="0" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">Workflow de partage securise</text>
+
+    <g transform="translate(0, 20)">
+      <!-- Step 1 -->
+      <rect x="0" y="0" width="140" height="45" rx="6" fill="#eff6ff"/>
+      <text x="70" y="18" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">1. Commit</text>
+      <text x="70" y="33" font-family="system-ui, sans-serif" font-size="9" fill="#64748b" text-anchor="middle">Sauver vos changements</text>
+
+      <!-- Arrow -->
+      <path d="M145 22 L165 22" stroke="#cbd5e1" stroke-width="2"/>
+      <polygon points="165,17 175,22 165,27" fill="#cbd5e1"/>
+
+      <!-- Step 2 -->
+      <rect x="180" y="0" width="140" height="45" rx="6" fill="#dbeafe"/>
+      <text x="250" y="18" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">2. Pull</text>
+      <text x="250" y="33" font-family="system-ui, sans-serif" font-size="9" fill="#64748b" text-anchor="middle">Obtenir les dernieres mises a jour</text>
+
+      <!-- Arrow -->
+      <path d="M325 22 L345 22" stroke="#cbd5e1" stroke-width="2"/>
+      <polygon points="345,17 355,22 345,27" fill="#cbd5e1"/>
+
+      <!-- Step 3 -->
+      <rect x="360" y="0" width="140" height="45" rx="6" fill="#fef3c7"/>
+      <text x="430" y="18" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">3. Resoudre</text>
+      <text x="430" y="33" font-family="system-ui, sans-serif" font-size="9" fill="#64748b" text-anchor="middle">Corriger les conflits si besoin</text>
+
+      <!-- Arrow -->
+      <path d="M505 22 L525 22" stroke="#cbd5e1" stroke-width="2"/>
+      <polygon points="525,17 535,22 525,27" fill="#cbd5e1"/>
+
+      <!-- Step 4 -->
+      <rect x="540" y="0" width="140" height="45" rx="6" fill="#dcfce7"/>
+      <text x="610" y="18" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#166534" text-anchor="middle">4. Push</text>
+      <text x="610" y="33" font-family="system-ui, sans-serif" font-size="9" fill="#64748b" text-anchor="middle">Partager votre travail</text>
+
+      <!-- Final arrow -->
+      <path d="M685 22 L700 22" stroke="#22c55e" stroke-width="2"/>
+      <text x="715" y="27" font-family="system-ui, sans-serif" font-size="14" fill="#22c55e">&#10003;</text>
+    </g>
+  </g>
+
+  <!-- Best Practices & Warnings -->
+  <g transform="translate(40, 480)">
+    <!-- Best Practices -->
+    <rect x="0" y="0" width="340" height="85" rx="8" fill="#f0fdf4" filter="url(#cardShadow)"/>
+    <text x="15" y="22" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#166534">Bonnes pratiques</text>
+    <text x="15" y="40" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Pull avant de commencer un nouveau travail</text>
+    <text x="15" y="55" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Push souvent pour la sauvegarde et la visibilite</text>
+    <text x="15" y="70" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Toujours Pull avant Push pour eviter le rejet</text>
+
+    <!-- Warning -->
+    <rect x="360" y="0" width="360" height="85" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1"/>
+    <circle cx="385" cy="42" r="15" fill="#ef4444"/>
+    <text x="385" y="47" font-family="system-ui, sans-serif" font-size="16" fill="white" text-anchor="middle">!</text>
+    <text x="410" y="22" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#dc2626">Ne jamais Force Push les branches partagees</text>
+    <text x="410" y="42" font-family="system-ui, sans-serif" font-size="10" fill="#991b1b">Le Force Push reecrit l'historique et cause</text>
+    <text x="410" y="57" font-family="system-ui, sans-serif" font-size="10" fill="#991b1b">des problemes pour les autres. Utiliser uniquement sur</text>
+    <text x="410" y="72" font-family="system-ui, sans-serif" font-size="10" fill="#991b1b">vos propres feature branches avant que d'autres les Pull.</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="400" y="580" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">PyGitMerge - Carte de Reference Rapide | Menu Git > Fetch/Pull/Push</text>
+
+</svg>

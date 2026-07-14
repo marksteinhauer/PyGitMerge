@@ -1,0 +1,256 @@
+name: Build Windows Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # Manual trigger
+
+permissions:
+  contents: write  # Required for creating releases
+
+jobs:
+  build-windows:
+    name: Build Windows Package (Embedded Python)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (for building)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Get version from tag
+        id: get_version
+        run: |
+          # Extract version from tag (e.g., v1.0.5 -> 1.0.5)
+          $version = "${{ github.ref_name }}"
+          if ($version.StartsWith("v")) {
+            $version = $version.Substring(1)
+          }
+          Write-Output "VERSION=$version"
+          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+
+      # Cache Python embeddable package to avoid re-downloading (~30MB, ~30s savings)
+      - name: Cache Python Embedded
+        id: cache-python-embed
+        uses: actions/cache@v4
+        with:
+          path: python-embed.zip
+          key: windows-python-3.12.8-embed-amd64
+
+      - name: Download Python Embedded
+        if: steps.cache-python-embed.outputs.cache-hit != 'true'
+        run: |
+          # Download Python 3.12 embeddable package (full version number required in filename)
+          $pythonUrl = "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
+          Write-Output "Downloading Python embeddable from $pythonUrl"
+          Invoke-WebRequest -Uri $pythonUrl -OutFile python-embed.zip
+
+      - name: Extract Python Embedded
+        run: |
+          # Create distribution directory
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge
+
+          # Extract Python to dist/PyGitMerge/python
+          Expand-Archive -Path python-embed.zip -DestinationPath dist/PyGitMerge/python -Force
+          Write-Output "Python embedded extracted to dist/PyGitMerge/python"
+
+          # List contents
+          Get-ChildItem dist/PyGitMerge/python
+
+      # Cache pip downloads and wheels to speed up dependency installation
+      - name: Cache pip packages
+        id: cache-pip
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\pip\Cache
+            ~\AppData\Local\Temp\pip-*
+          key: windows-pip-cache-${{ hashFiles('.github/workflows/build-windows.yml') }}-v1
+          restore-keys: |
+            windows-pip-cache-
+
+      - name: Configure embedded Python for pip
+        run: |
+          # Enable site-packages by modifying python312._pth
+          $pthFile = "dist/PyGitMerge/python/python312._pth"
+          $content = Get-Content $pthFile
+          # Add paths relative to python directory:
+          # - ../Lib for installed packages (PyQt6, pygit2, etc.)
+          # - .. for pygitmerge package (so "import pygitmerge" works)
+          $newContent = @(
+            "python312.zip",
+            ".",
+            "..",
+            "../Lib",
+            "",
+            "import site"
+          )
+          $newContent | Set-Content $pthFile
+          Write-Output "Updated python312._pth:"
+          Get-Content $pthFile
+
+      # Cache installed dependencies to avoid reinstalling (~200MB+, ~2-3 min savings)
+      - name: Cache installed dependencies
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: dist/PyGitMerge/Lib
+          key: windows-deps-${{ hashFiles('requirements.txt', '.github/workflows/build-windows.yml') }}-v3
+          restore-keys: |
+            windows-deps-
+
+      - name: Download get-pip.py and install pip
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          # Download get-pip.py
+          Invoke-WebRequest -Uri "https://bootstrap.pypa.io/get-pip.py" -OutFile get-pip.py
+
+          # Install pip into the embedded Python
+          dist/PyGitMerge/python/python.exe get-pip.py --no-warn-script-location
+
+          Write-Output "pip installed"
+
+      - name: Create Lib directory
+        run: |
+          # Create Lib directory for site-packages (needed even if cached)
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge/Lib
+
+      - name: Cache status summary
+        run: |
+          Write-Output "=== Cache Status ==="
+          Write-Output "Python embedded: ${{ steps.cache-python-embed.outputs.cache-hit == 'true' && 'HIT' || 'MISS' }}"
+          Write-Output "Pip cache: ${{ steps.cache-pip.outputs.cache-hit == 'true' && 'HIT' || 'MISS' }}"
+          Write-Output "Dependencies: ${{ steps.cache-deps.outputs.cache-hit == 'true' && 'HIT' || 'MISS' }}"
+
+      - name: Install dependencies into embedded Python
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: |
+          # Install all dependencies from requirements.txt to the Lib folder
+          # NOTE: PyQt6-WebEngine excluded (not in requirements.txt) to reduce build size (~150-200MB savings)
+          # Graph visualization uses native QTableWidget + GraphColumnDelegate (no WebEngine needed)
+          dist/PyGitMerge/python/python.exe -m pip install `
+            --target dist/PyGitMerge/Lib `
+            --no-warn-script-location `
+            -r requirements.txt
+
+          Write-Output "Dependencies installed from requirements.txt"
+          Write-Output "Dependencies installed to dist/PyGitMerge/Lib"
+
+          # Show installed packages
+          Get-ChildItem dist/PyGitMerge/Lib -Directory | Select-Object Name
+
+      - name: Verify pygit2 features
+        run: |
+          dist/PyGitMerge/python/python.exe -c "import sys; sys.path.insert(0, 'dist/PyGitMerge/Lib'); import pygit2; features = pygit2.features; ssh = bool(features & pygit2.GIT_FEATURE_SSH); https = bool(features & pygit2.GIT_FEATURE_HTTPS); print(f'pygit2 {pygit2.__version__}, libgit2 {pygit2.LIBGIT2_VERSION}'); print(f'SSH: {ssh}, HTTPS: {https}')"
+          # Note: SSH support is optional - the app has Git CLI fallback for SSH operations
+
+      - name: Copy application code
+        run: |
+          # Copy pygitmerge package
+          Copy-Item -Recurse pygitmerge dist/PyGitMerge/pygitmerge
+
+          # Create version file
+          "${{ steps.get_version.outputs.VERSION }}" | Set-Content dist/PyGitMerge/pygitmerge/_version.txt
+
+          # Copy assets
+          Copy-Item -Recurse assets dist/PyGitMerge/assets
+
+          # Copy docs: user documentation, reference cards
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge/docs
+          Copy-Item -Recurse docs/user dist/PyGitMerge/docs/user
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge/docs/assets
+          Copy-Item -Recurse docs/assets/cards dist/PyGitMerge/docs/assets/cards
+          Copy-Item LICENSE dist/PyGitMerge/LICENSE
+
+          # Copy update tool scripts
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge/scripts
+          Copy-Item scripts/update_tool.py dist/PyGitMerge/scripts/update_tool.py
+          Copy-Item scripts/PyGitMerge-UpdateTool.cmd dist/PyGitMerge/PyGitMerge-UpdateTool.cmd
+
+          # Copy training repo creator (standalone script + launcher)
+          Copy-Item scripts/create_training_repos.py dist/PyGitMerge/scripts/create_training_repos.py
+          Copy-Item scripts/PyGitMerge-Training.cmd dist/PyGitMerge/PyGitMerge-Training.cmd
+
+          # Copy wiki pages (getting-started + tutorials)
+          New-Item -ItemType Directory -Force -Path dist/PyGitMerge/docs/wiki
+          Copy-Item docs/wiki/GETTING_STARTED_WINDOWS.md dist/PyGitMerge/docs/wiki/GETTING_STARTED_WINDOWS.md
+          Copy-Item docs/wiki/TUTORIAL_PART1_INTRODUCTION.md dist/PyGitMerge/docs/wiki/TUTORIAL_PART1_INTRODUCTION.md
+          Copy-Item docs/wiki/TUTORIAL_PART2_INTERMEDIATE.md dist/PyGitMerge/docs/wiki/TUTORIAL_PART2_INTERMEDIATE.md
+
+          Write-Output "Application code copied"
+          Get-ChildItem dist/PyGitMerge
+
+      - name: Create launcher scripts
+        run: |
+          # Create PyGitMerge.cmd (main launcher - no console window)
+          @"
+          @echo off
+          start "" /B "%~dp0python\pythonw.exe" -m pygitmerge %*
+          "@ | Set-Content dist/PyGitMerge/PyGitMerge.cmd
+
+          # Create PyGitMerge-console.cmd (with console for debugging)
+          @"
+          @echo off
+          "%~dp0python\python.exe" -m pygitmerge %*
+          pause
+          "@ | Set-Content dist/PyGitMerge/PyGitMerge-console.cmd
+
+          Write-Output "Launcher scripts created:"
+          Get-Content dist/PyGitMerge/PyGitMerge.cmd
+          Write-Output "---"
+          Get-Content dist/PyGitMerge/PyGitMerge-console.cmd
+
+      - name: Verify build
+        run: |
+          Write-Output "=== Build output ==="
+          Get-ChildItem dist/PyGitMerge
+
+          Write-Output "`n=== Python directory ==="
+          Get-ChildItem dist/PyGitMerge/python | Select-Object Name, Length
+
+          Write-Output "`n=== Lib directory (top level) ==="
+          Get-ChildItem dist/PyGitMerge/Lib -Directory | Select-Object Name
+
+          $folderSize = (Get-ChildItem dist/PyGitMerge -Recurse | Measure-Object -Property Length -Sum).Sum
+          Write-Output "`n=== Total folder size: $([math]::Round($folderSize / 1MB, 2)) MB ==="
+
+      - name: Test application startup
+        run: |
+          # Quick test that the app can at least import
+          # Must run from dist/PyGitMerge for the ._pth relative paths to work
+          Push-Location dist/PyGitMerge
+          Write-Output "=== Testing from $(Get-Location) ==="
+          Write-Output "=== Python path check ==="
+          python/python.exe -c "import sys; print('sys.path:'); [print(f'  {p}') for p in sys.path]"
+          Write-Output "=== Directory contents ==="
+          Get-ChildItem -Name
+          Write-Output "=== Import test ==="
+          python/python.exe -c "import pygitmerge; print('Import OK')"
+          Pop-Location
+          Write-Output "Application import test passed"
+
+      - name: Create ZIP archive
+        run: |
+          # Create a ZIP file for distribution using 7-Zip (faster than Compress-Archive)
+          # 7-Zip is pre-installed on GitHub Actions Windows runners
+          & "C:\Program Files\7-Zip\7z.exe" a -tzip dist/PyGitMerge-Windows.zip dist/PyGitMerge
+          Get-Item dist/PyGitMerge-Windows.zip | Select-Object Name, Length
+          Write-Output "=== ZIP size: $([math]::Round((Get-Item dist/PyGitMerge-Windows.zip).Length / 1MB, 2)) MB ==="
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        if: "!startsWith(github.ref, 'refs/tags/')"  # Only for non-release builds
+        with:
+          name: PyGitMerge-Windows
+          path: dist/PyGitMerge-Windows.zip
+          retention-days: 3  # Short retention for dev builds
+
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/PyGitMerge-Windows.zip

@@ -1,0 +1,12 @@
+pygitmerge (1.0.0-1) unstable; urgency=medium
+
+  * Initial release
+  * Features:
+    - Professional 3-way merge editor with phantom line synchronization
+    - Visual rebase with drag-and-drop commit reordering
+    - Branch management (checkout, merge, rebase)
+    - File-level stash operations
+    - Dark and light theme support
+    - Conflict resolution with inline editing
+
+ -- Andreas Freyer <andreasfreyer@users.noreply.github.com>  Sat, 18 Jan 2026 12:00:00 +0100

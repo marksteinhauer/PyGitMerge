@@ -1,0 +1,39 @@
+Source: pygitmerge
+Section: vcs
+Priority: optional
+Maintainer: Andreas Freyer <andreasfreyer@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               python3-all,
+               python3-setuptools,
+               python3-pip
+Standards-Version: 4.6.2
+Homepage: https://github.com/andreasfreyer/GITclient
+Rules-Requires-Root: no
+
+Package: pygitmerge
+Architecture: all
+Depends: ${python3:Depends},
+         ${misc:Depends},
+         python3 (>= 3.10),
+         python3-pygit2,
+         python3-pyqt6,
+         python3-pyqt6.qsci,
+         python3-pyqtgraph,
+         python3-diff-match-patch,
+         python3-yaml,
+         python3-pydantic,
+         python3-dateutil,
+         python3-click,
+         python3-markdown,
+         python3-pygments,
+         python3-keyring,
+         git
+Description: Professional Git client with advanced 3-way merge editor
+ PyGitMerge is a professional Git client featuring:
+  - Visual 3-way merge editor with synchronized phantom lines
+  - Interactive visual rebase with drag-and-drop
+  - Branch management with checkout, merge, and rebase
+  - File-level stash operations
+  - Conflict resolution with inline editing
+  - Dark and light theme support

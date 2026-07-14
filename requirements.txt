@@ -1,0 +1,23 @@
+# Core Dependencies
+pygit2>=1.14.0          # Git operations via libgit2
+PyQt6>=6.6.0            # Desktop GUI framework
+PyQt6-QScintilla>=2.14.0  # Scintilla editor component for merge editor
+pydantic>=2.5.0         # Data validation and settings
+PyYAML>=6.0.1           # Configuration files
+
+# Diff and Text Processing
+Pygments>=2.17.0        # Syntax highlighting
+diff-match-patch>=20230430  # Advanced diff algorithms
+
+# Documentation
+markdown>=3.5.0         # Markdown rendering for help system
+
+# Utilities
+python-dateutil>=2.8.2  # Date/time parsing
+click>=8.1.7            # CLI framework (for future CLI commands)
+
+# Performance Analysis & Visualization
+pyqtgraph>=0.13.0       # Lightweight charts for Performance Dashboard (replaces matplotlib)
+
+# Credential Storage (optional but recommended)
+keyring>=25.0.0         # Secure credential storage (Windows/macOS/Linux)

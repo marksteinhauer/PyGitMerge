@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A90D9"/>
+      <stop offset="100%" style="stop-color:#2E5A8C"/>
+    </linearGradient>
+    <linearGradient id="mergeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFFFFF"/>
+      <stop offset="100%" style="stop-color:#E0E8F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Background rounded square -->
+  <rect x="8" y="8" width="240" height="240" rx="48" ry="48" fill="url(#bgGrad)"/>
+  <!-- Git merge symbol - styled -->
+  <g transform="translate(48, 40) scale(6.5)" stroke="url(#mergeGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Main branch line -->
+    <path d="M6 21V9a9 9 0 0 0 9 9"/>
+    <!-- Source node (top left) -->
+    <circle cx="6" cy="6" r="3" fill="#FFFFFF" stroke="#FFFFFF"/>
+    <!-- Target node (bottom right) -->
+    <circle cx="18" cy="18" r="3" fill="#FFFFFF" stroke="#FFFFFF"/>
+    <!-- Merge indicator node -->
+    <circle cx="6" cy="21" r="2.5" fill="#4ADE80" stroke="#4ADE80"/>
+  </g>
+</svg>
