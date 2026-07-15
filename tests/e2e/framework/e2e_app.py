@@ -75,6 +75,7 @@ class E2EApp:
         self.screenshot_manager = screenshot_manager
         self.window = None
         self.app: QApplication | None = None
+        self._stray_modal_watchdog: QTimer | None = None
 
         # Timing based on speed
         self._delays = {
@@ -97,9 +98,65 @@ class E2EApp:
         self.window = MainWindow()
         self.window.show()
         self.process_events()
+        self._install_stray_modal_watchdog()
+
+    def _install_stray_modal_watchdog(self) -> None:
+        """Force-dismiss modal dialogs that get stuck open and would hang the run.
+
+        Every modal is given a grace period. A dialog that a test's own handler
+        drives is closed well within it (handlers act ~0.5s after the dialog
+        opens), so only a modal that stays up *past* the grace period is
+        force-rejected — a stray or unhandled **nested** dialog, e.g. a stash
+        "success" message box left open, or a file-list ("View All") dialog
+        triggered by state leaked from an earlier test in the full-suite
+        ordering. On a real display a modal ``.exec()`` blocks the event loop
+        indefinitely and hangs the whole suite; on the offscreen platform it
+        usually doesn't, which is why this only bites on a desktop. A QTimer
+        fires even inside a nested ``exec()`` loop, so it can break a blocking
+        modal.
+        """
+        grace_ticks = 8  # 8 * 500ms = 4s before a stuck modal is force-dismissed
+
+        watchdog = QTimer()
+        watchdog._last_modal = None
+        watchdog._age = 0
+
+        def _check() -> None:
+            modal = QApplication.activeModalWidget()
+            if modal is None:
+                watchdog._age = 0
+                watchdog._last_modal = None
+                return
+
+            if modal is watchdog._last_modal:
+                watchdog._age += 1
+            else:
+                watchdog._last_modal = modal
+                watchdog._age = 1
+
+            if watchdog._age >= grace_ticks:
+                try:
+                    if hasattr(modal, "reject"):
+                        modal.reject()
+                    else:
+                        modal.close()
+                except Exception:
+                    try:
+                        modal.close()
+                    except Exception:
+                        pass
+                watchdog._age = 0
+                watchdog._last_modal = None
+
+        watchdog.timeout.connect(_check)
+        watchdog.start(500)
+        self._stray_modal_watchdog = watchdog
 
     def quit(self) -> None:
         """Quit the application cleanly."""
+        if self._stray_modal_watchdog is not None:
+            self._stray_modal_watchdog.stop()
+            self._stray_modal_watchdog = None
         if self.window:
             self.window.close()
             self.window = None
