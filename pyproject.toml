@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pygitmerge"
-version = "1.8.0"
+version = "1.8.2"
 description = "Professional Git client with advanced 3-way merge editor and visual rebase"
 readme = "README.md"
 requires-python = ">=3.10"

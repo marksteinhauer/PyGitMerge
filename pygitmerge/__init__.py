@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 # Version is set at build time via environment variable, or read from git, or fallback
-_FALLBACK_VERSION = "1.8.0"
+_FALLBACK_VERSION = "1.8.2"
 
 
 def _get_version_from_env() -> str | None:
