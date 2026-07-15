@@ -8,7 +8,7 @@ version = "1.8.2"
 description = "Professional Git client with advanced 3-way merge editor and visual rebase"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "Apache-2.0"
+license = "GPL-3.0-or-later"
 authors = [
     {name = "Andreas Freyer", email = "andreasfreyer@users.noreply.github.com"}
 ]

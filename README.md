@@ -7,7 +7,7 @@
 **A professional desktop Git client with an advanced 3-way merge editor and visual rebase.**
 
 [![CI](https://github.com/andreasfreyer/PyGitMerge/actions/workflows/ci.yml/badge.svg)](https://github.com/andreasfreyer/PyGitMerge/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)](#installation)
 
@@ -112,12 +112,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECT
 
 ## License
 
-PyGitMerge is licensed under the **Apache License 2.0** — see [LICENSE](LICENSE).
-
-**Dependency licensing note:** PyGitMerge depends on **PyQt6**, which is distributed under the
-**GPL v3** (or a commercial Riverbank license). While PyGitMerge's own source is Apache-2.0,
-binary distributions that bundle PyQt6 (e.g. the Windows ZIP and Linux packages) are subject
-to PyQt6's GPL v3 terms. If you redistribute built binaries, review Riverbank's licensing.
+PyGitMerge is free software, licensed under the **GNU General Public License v3.0 (or later)**
+— see [LICENSE](LICENSE). This is consistent with its GUI toolkit **PyQt6**, which is itself
+distributed under the GPL v3.
 
 ## Contributing
 
